@@ -9,12 +9,45 @@ Desktop tools that update large numbers of OPERA Cloud profiles from CSV files.
 - Job queue with progress, errors and result per row
 - Encrypted configuration protected by a PIN
 
-## Flow
+## Overview
 ```mermaid
 flowchart LR
   C[CSV file] --> U[Desktop app] --> Q[Job queue] --> O[OHIP CRM APIs]
   Q --> R[Logs and results]
 ```
+
+## How it works
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant A as Desktop app
+  participant Q as Job store
+  participant O as OHIP
+  U->>A: Unlock config and upload CSV
+  A->>Q: Create job with one row per profile
+  loop Each row
+    A->>O: Update profile
+    O-->>A: Result
+    A->>Q: Save status
+  end
+  A-->>U: Progress and error list
+```
+
+## What is inside
+
+| Module | Responsibility |
+| :--- | :--- |
+| UDF engine | Builds user defined field updates per profile type |
+| Bulk update | Nationality, birth date and ID fields from Excel or CSV |
+| Migration engine | Profile data to an external database with resume |
+| Security | Encrypted configuration with PIN |
+
+## Engineering details
+
+- Token refresh during long batch runs
+- Downloadable input templates
+- Built as Windows desktop applications
 
 **Stack:** Python, Flask, pywebview, SQLite, Oracle OHIP
 
